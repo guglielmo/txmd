@@ -57,7 +57,7 @@ echo "# Test" | poetry run txmd
 # Build the package
 poetry build
 
-# Version is managed in pyproject.toml (currently 0.4.0)
+# Version is managed in pyproject.toml (currently 0.5.0)
 ```
 
 ## Architecture
@@ -90,7 +90,7 @@ The application detects if it's receiving piped input via `sys.stdin.isatty()`. 
 
 **Table of Contents Implementation**
 The TOC feature provides dynamic navigation through markdown documents:
-- Hidden by default, toggled with 't' key
+- Hidden by default, toggled with 't' key; `--toc`/`-t` opens it at startup, keeping focus on the content
 - Parses ATX-style headers (# through ######) on mount via `_populate_toc()`
 - Filters out headers in code blocks (fenced ``` and ~~~ blocks, indented 4-space blocks)
 - Builds hierarchical tree structure preserving header nesting
@@ -108,6 +108,7 @@ The TOC feature provides dynamic navigation through markdown documents:
 ### Key Dependencies
 - **Textual (^0.86.3)**: TUI framework providing the Markdown widget and app infrastructure
 - **Typer (^0.13.1)**: CLI framework for argument parsing
+- **Click (>=8.0,<8.2)**: Pinned because Typer 0.13 crashes on `--help` with Click 8.2+
 - **Markdown (^3.7)**: Used by Textual's Markdown widget for parsing
 - **Rich (^13.9.4)**: Terminal formatting (used for console error messages)
 - **pytest-asyncio (^1.2.0)**: Dev dependency for async UI testing (configured with `asyncio_mode = "auto"`)

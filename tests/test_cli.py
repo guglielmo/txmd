@@ -167,10 +167,12 @@ class TestMainCommand:
 
         # Call main with the file
         with patch("sys.exit"):
-            main(test_file)
+            main(test_file, toc=False)
 
         # Verify app was created with file content and filename
-        mock_app_class.assert_called_once_with(test_content, "test.md")
+        mock_app_class.assert_called_once_with(
+            test_content, "test.md", show_toc=False
+        )
         mock_app_instance.run.assert_called_once()
 
     @patch("txmd.cli.MarkdownViewerApp")
@@ -186,10 +188,12 @@ class TestMainCommand:
         from txmd.cli import main
 
         with patch("sys.exit"):
-            main(None)
+            main(None, toc=False)
 
         # Verify app was created with stdin content and None filename
-        mock_app_class.assert_called_once_with(stdin_content, None)
+        mock_app_class.assert_called_once_with(
+            stdin_content, None, show_toc=False
+        )
         mock_app_instance.run.assert_called_once()
 
     @patch("txmd.cli.read_stdin")
@@ -298,3 +302,33 @@ def hello():
         assert callable(app.action_scroll_up)
         assert callable(app.action_page_down)
         assert callable(app.action_page_up)
+
+
+class TestHelpOption:
+    """Tests for the --help option."""
+
+    def test_help_lists_options(self):
+        """Test that --help works and documents the options."""
+        result = CliRunner().invoke(app, ["--help"], env={"COLUMNS": "100"})
+        assert result.exit_code == 0
+        assert "Usage" in result.stdout
+
+
+class TestTocOption:
+    """Tests for the --toc option."""
+
+    @pytest.mark.parametrize(
+        "args, expected", [([], False), (["--toc"], True), (["-t"], True)]
+    )
+    def test_toc_option_is_passed_to_app(self, tmp_path, args, expected):
+        """Test that --toc and -t open the viewer with the TOC visible."""
+        file = tmp_path / "test.md"
+        file.write_text("# Title", encoding="utf-8")
+
+        with patch("txmd.cli.MarkdownViewerApp") as mock_app:
+            result = CliRunner().invoke(app, [*args, str(file)])
+
+        assert result.exit_code == 0
+        mock_app.assert_called_once_with(
+            "# Title", "test.md", show_toc=expected
+        )

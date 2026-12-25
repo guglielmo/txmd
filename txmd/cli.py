@@ -89,16 +89,23 @@ class MarkdownViewerApp(App[None]):
         Binding("t", "toggle_toc", "Toggle TOC"),
     ]
 
-    def __init__(self, content: str, filename: Optional[str] = None):
+    def __init__(
+        self,
+        content: str,
+        filename: Optional[str] = None,
+        show_toc: bool = False,
+    ):
         """Initialize the MarkdownViewerApp.
 
         Args:
             content (str): The markdown content to display in the viewer.
             filename (Optional[str]): The name of the file being viewed.
+            show_toc (bool): Whether to open the TOC sidebar at startup.
         """
         super().__init__()
         self.content = content
         self.filename = filename or "(stdin)"
+        self.show_toc = show_toc
         self.toc_visible = False
         self.header_positions: Dict[str, int] = {}
         self.toc_nodes: Dict[str, HeaderNode] = {}
@@ -305,6 +312,8 @@ class MarkdownViewerApp(App[None]):
         """
         self.title = "Markdown Viewer"
         self._populate_toc()
+        if self.show_toc:
+            self.action_toggle_toc()
         # Ensure content container has focus for scrolling
         self.query_one("#content", ScrollableContainer).focus()
 
@@ -409,6 +418,12 @@ def main(
         callback=version_callback,
         is_eager=True,
     ),
+    toc: bool = typer.Option(
+        False,
+        "--toc",
+        "-t",
+        help="Open with the Table of Contents sidebar visible.",
+    ),
 ) -> None:
     """Display markdown content in the terminal.
 
@@ -419,6 +434,7 @@ def main(
     Args:
         file (Optional[Path]): Path to a markdown file to display.
             If None, the application will attempt to read from stdin.
+        toc (bool): Whether to open the TOC sidebar at startup.
 
     Raises:
         SystemExit: Exits with code 1 if no input is provided or if
@@ -451,7 +467,7 @@ def main(
             content = stdin_content
             filename = None
 
-        app = MarkdownViewerApp(content, filename)
+        app = MarkdownViewerApp(content, filename, show_toc=toc)
         app.run()
 
     except Exception as e:
