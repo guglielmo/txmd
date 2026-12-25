@@ -2,9 +2,9 @@
 
 ## Current State
 
-**Version**: 0.4.0
+**Version**: 0.5.0
 **Status**: Alpha (Development Status :: 3 - Alpha)
-**Last Updated**: 2025-01-20
+**Last Updated**: 2026-12-25
 
 ### Working Features
 
@@ -19,7 +19,7 @@
 - ✅ Terminal restoration after reading from stdin
 - ✅ **Dynamic Table of Contents (TOC)**
   - Hierarchical tree structure showing document headers
-  - Toggle with 't' key
+  - Toggle with 't' key, or open at startup with `--toc`
   - Navigate with arrow keys, Enter to expand/collapse, Space to jump to section
   - Filters out headers in code blocks
   - Content shifts right when TOC is visible
@@ -113,6 +113,10 @@
   - Version management automation
 
 ## Recent Changes
+
+### 0.5.0 (2026-12-25)
+- Added `--toc`/`-t` option to open with the Table of Contents sidebar visible
+- Fixed `txmd --help` crash caused by Click 8.2+ (now pinned to `<8.2`)
 
 ### 0.4.0 (2025-01-20)
 - **Major Feature**: Dynamic Table of Contents (TOC)

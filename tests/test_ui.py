@@ -22,6 +22,28 @@ class TestTOCToggle:
             tree = app.query_one("#toc-tree", Tree)
             assert "visible" not in tree.classes
 
+    async def test_show_toc_at_startup(self):
+        """Test that show_toc opens the TOC and keeps focus on the content."""
+        content = "# Title\n## Section 1\n## Section 2"
+        app = MarkdownViewerApp(content, "test.md", show_toc=True)
+
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            tree = app.query_one("#toc-tree", Tree)
+            container = app.query_one("#content", ScrollableContainer)
+            assert app.toc_visible is True
+            assert "visible" in tree.classes
+            assert "toc-visible" in container.classes
+            assert app.focused is container
+
+            # Tab reaches the TOC, 't' hides it
+            await pilot.press("tab")
+            await pilot.pause()
+            assert app.focused is tree
+            await pilot.press("t")
+            await pilot.pause()
+            assert app.toc_visible is False
+
     async def test_toc_toggle_shows_and_hides(self):
         """Test that pressing 't' toggles TOC visibility."""
         content = "# Title\n## Section 1\n## Section 2"
@@ -251,13 +273,17 @@ class TestTOCNavigation:
 
     async def test_toc_navigation_with_space(self):
         """Test that pressing space in TOC triggers navigation."""
-        content = """# Title
+        content = (
+            """# Title
 
-""" + "\n".join([f"Line {i}" for i in range(50)]) + """
+"""
+            + "\n".join([f"Line {i}" for i in range(50)])
+            + """
 
 ## Section Below
 
 Content here."""
+        )
         app = MarkdownViewerApp(content)
 
         async with app.run_test(size=(80, 40)) as pilot:

@@ -75,6 +75,14 @@ For documents with headers, txmd provides a dynamic Table of Contents sidebar:
 **Toggle TOC:**
 - `t` - Show/hide the Table of Contents panel
 
+**Open with the TOC visible:**
+
+```bash
+txmd --toc README.md   # or: txmd -t README.md
+```
+
+The keyboard stays on the document: press `Tab` to move to the TOC.
+
 **Using the TOC:**
 - The TOC automatically parses all headers (# through ######) in your document
 - Headers are displayed in a hierarchical tree structure
@@ -404,7 +412,13 @@ A: Open an issue on [GitHub](https://github.com/guglielmo/txmd/issues) with deta
   - Filters headers in code blocks
 - [x] **Comprehensive Testing** - 84% test coverage with UI interaction tests
 
-### v0.5.0 - Enhanced Features (Planned)
+### v0.5.0 - Open with TOC (Released)
+
+**Completed:**
+- [x] **`--toc` option** - Open with the Table of Contents sidebar visible
+- [x] **`--help` fix** - No longer crashes with recent Click versions
+
+### v0.6.0 - Enhanced Features (Planned)
 
 **In Development:**
 - [ ] **Multi-file support** - View multiple markdown files with tab navigation
